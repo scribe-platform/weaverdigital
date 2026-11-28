@@ -5,6 +5,7 @@ export interface Props {
   turnstileSiteKey: string;
   submissionEndpoint?: string;
   fields?: string[];
+  submitLabel?: string;
 }
 
 // Where this Site's forms post. `PUBLIC_SCRIBE_API_URL` is an **organisation**
@@ -39,6 +40,7 @@ const {
   turnstileSiteKey,
   submissionEndpoint,
   fields = ['name', 'email', 'message'],
+  submitLabel = 'Send message',
 } = Astro.props;
 
 // Resolved after the props, and only when `submissionEndpoint` was not passed
@@ -80,8 +82,10 @@ function labelFor(field: string): string {
       </label>
     )
   ))}
+  {/* Extra fields a page adds inside the form, e.g. a hidden message built from its own questions. */}
+  <slot />
   <div class="cf-turnstile" data-sitekey={turnstileSiteKey}></div>
-  <button type="submit">Send message</button>
+  <button type="submit">{submitLabel}</button>
   <p id="scribe-contact-status" role="status"></p>
 </form>
 

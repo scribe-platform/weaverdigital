@@ -1,0 +1,175 @@
+---
+import Base from '../layouts/Base.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { CONTACT_COLLECTION, SITE_SLUG, TURNSTILE_SITE_KEY } from '../site-config';
+
+// The free "Can customers find you?" check. Answers are written into the
+// inquiry's message, so requests land in the same Inquiries inbox as the
+// contact page, starting with "Free check request".
+const questions = [
+  {
+    id: 'search',
+    label: 'When someone Googles your kind of business "near me," do you show up?',
+    options: ['Yes', 'No', 'Not sure'],
+  },
+  {
+    id: 'listing',
+    label: 'Do you have a Google Business listing (the box with your hours, map and reviews)?',
+    options: ['Yes, I manage it', "There's one, but I don't manage it", 'No', 'Not sure'],
+  },
+  {
+    id: 'reviews',
+    label: 'About how many Google reviews do you have?',
+    options: ['None', '1 to 9', '10 to 49', '50 or more', 'Not sure'],
+  },
+  {
+    id: 'website',
+    label: 'Do you have a website?',
+    options: ['Yes', 'Just Facebook or social media', 'Nothing yet'],
+  },
+];
+---
+<Base title="Free check" description="Find out if customers can find your business on Google. A free check from Weaver Digital." footerCta={false}>
+  <section class="page-top dots">
+    <div class="wrap check-grid">
+      <div class="intro">
+        <span class="tag reveal">Free check</span>
+        <h1 class="reveal" data-delay="1">Can customers <span class="thin">find you?</span></h1>
+        <p class="muted sub reveal" data-delay="2">
+          Answer a few quick questions. I'll look up your business on Google myself and text you what I find. Free, and no pressure.
+        </p>
+        <ul class="steps reveal" data-delay="3">
+          <li><span>1</span>Takes about a minute</li>
+          <li><span>2</span>I check your Google listing and search results</li>
+          <li><span>3</span>You get a short, plain-English text back</li>
+        </ul>
+      </div>
+
+      <div class="form-card reveal" data-delay="1">
+        <div class="about-biz">
+          <label>
+            What kind of business?
+            <input id="check-trade" type="text" placeholder="e.g. handyman, bakery, lawn care" autocomplete="off" />
+          </label>
+          <label>
+            What town are you in?
+            <input id="check-town" type="text" placeholder="e.g. Lititz" autocomplete="address-level2" />
+          </label>
+        </div>
+
+        {questions.map((q) => (
+          <fieldset class="q" data-q={q.label}>
+            <legend>{q.label}</legend>
+            <div class="opts">
+              {q.options.map((o) => (
+                <label class="opt">
+                  <input type="radio" name={`check-${q.id}`} value={o} form="check-questions" />
+                  <span>{o}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+
+        <p class="contact-label">Where should I send it?</p>
+        <ContactForm
+          site={SITE_SLUG}
+          collection={CONTACT_COLLECTION}
+          turnstileSiteKey={TURNSTILE_SITE_KEY}
+          fields={['name', 'business', 'phone', 'email']}
+          submitLabel="Get my free check"
+        >
+          <textarea name="message" id="check-message" hidden aria-hidden="true" tabindex="-1"></textarea>
+        </ContactForm>
+        <p class="fine">I'll text the number you give, or email if you'd rather. I won't share your info.</p>
+      </div>
+    </div>
+  </section>
+
+  <style>
+    .page-top { padding: 160px 0 110px; margin-top: -76px; }
+    .check-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: start; }
+    .intro { position: sticky; top: 120px; }
+    .sub { font-size: 1.25rem; margin: 20px 0 28px; max-width: 480px; }
+    .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+    .steps li { display: flex; gap: 12px; align-items: center; font-weight: 500; }
+    .steps span {
+      width: 28px; height: 28px; border-radius: 50%; flex: none; display: grid; place-items: center;
+      background: var(--blue-tint); color: var(--blue); font: 600 0.9rem var(--heading);
+    }
+    .form-card { background: var(--white); border-radius: 30px; padding: 34px; box-shadow: var(--shadow-3); }
+    .about-biz { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 26px; }
+    .about-biz label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 0.95rem; }
+    .about-biz input {
+      font: inherit; font-weight: 400; padding: 12px 14px; border: 1px solid var(--line);
+      border-radius: 10px; background: var(--off-white); color: var(--charcoal);
+    }
+    .about-biz input:focus { outline: 2px solid var(--blue); outline-offset: 1px; background: #fff; }
+    .q { border: 0; padding: 0; margin: 0 0 22px; }
+    .q legend { font-weight: 600; font-size: 0.95rem; margin-bottom: 10px; line-height: 1.4; }
+    .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .opt { position: relative; cursor: pointer; }
+    .opt input { position: absolute; opacity: 0; pointer-events: none; }
+    .opt span {
+      display: inline-block; padding: 10px 16px; border-radius: 999px; font-weight: 500; font-size: 0.92rem;
+      background: var(--off-white); box-shadow: inset 0 0 0 1.5px var(--line);
+      transition: background 0.2s, color 0.2s, transform 0.25s var(--ease);
+    }
+    .opt:hover span { transform: translateY(-2px); }
+    .opt input:checked + span { background: var(--charcoal); color: var(--white); box-shadow: none; }
+    .opt input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .contact-label {
+      font: 600 1.15rem var(--heading); margin: 30px 0 14px; padding-top: 24px; border-top: 1px solid var(--line);
+    }
+    .fine { color: var(--gray); font-size: 0.85rem; margin: 14px 0 0; }
+    @media (max-width: 900px) {
+      .check-grid { grid-template-columns: 1fr; gap: 40px; }
+      .intro { position: static; }
+      .page-top { padding-top: 130px; padding-bottom: 80px; }
+    }
+    @media (max-width: 480px) {
+      .form-card { padding: 22px 18px; border-radius: 24px; }
+      .about-biz { grid-template-columns: 1fr; }
+    }
+  </style>
+
+  <script>
+    // Every answer is written into the hidden message, so the request reads
+    // as one plain list in the Inquiries inbox. The radios point at a form id
+    // that doesn't exist, so only the message is sent, not each answer.
+    const message = document.querySelector<HTMLTextAreaElement>('#check-message');
+    const trade = document.querySelector<HTMLInputElement>('#check-trade');
+    const town = document.querySelector<HTMLInputElement>('#check-town');
+    const groups = Array.from(document.querySelectorAll<HTMLFieldSetElement>('.q'));
+
+    function build() {
+      if (!message) return;
+      const lines = [
+        'Free check request',
+        '',
+        `Business type: ${trade?.value.trim() || '(not given)'}`,
+        `Town: ${town?.value.trim() || '(not given)'}`,
+        ...groups.map((g) => {
+          const picked = g.querySelector<HTMLInputElement>('input:checked');
+          return `${g.dataset.q} ${picked ? picked.value : '(skipped)'}`;
+        }),
+      ];
+      message.value = lines.join('\n');
+    }
+
+    document.querySelectorAll('.form-card input').forEach((el) => {
+      el.addEventListener('input', build);
+      el.addEventListener('change', build);
+    });
+    build();
+
+    // After a successful send the form resets, which empties the message;
+    // clear the questions too so the page is ready for a fresh start.
+    document.querySelector('#scribe-contact-form')?.addEventListener('reset', () => {
+      document.querySelectorAll<HTMLInputElement>('.q input:checked').forEach((r) => (r.checked = false));
+      if (trade) trade.value = '';
+      if (town) town.value = '';
+      setTimeout(build);
+    });
+  </script>
+</Base>
